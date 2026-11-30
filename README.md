@@ -34,6 +34,18 @@ what is actually out of date. It never installs anything new or changes settings
 8. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
 9. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
 
+## Shell
+
+zsh is the login shell and the one with plugins, prompt and completion (`.zshrc`). Claude
+Code runs its commands in `/bin/bash` instead, through `CLAUDE_CODE_SHELL` in
+[`home/.claude/settings.json`](./home/.claude/settings.json). `.bashrc` is plain bash: PATH
+and aliases only. It has to work in macOS's bash 3.2.
+
+To apply it on an existing machine: `git pull`, then `install/link.sh`, then restart Claude
+Code. If `~/.claude/settings.json` is a local file instead of a symlink, `link.sh` backs it
+up and replaces it with ours; to keep it, add the `CLAUDE_CODE_SHELL` line to it by hand
+and link only `.bashrc`.
+
 ## Herdr
 
 Our Herdr setup lives in [`herdr/`](./herdr), mirroring `~/.config/herdr-app/`:
@@ -71,7 +83,7 @@ Global Claude Code config lives under [`home/.claude/`](./home/.claude) and is s
 into `~/.claude/` like any other dotfile. The rest of `~/.claude/` (history, sessions,
 plugin caches, account-synced skills) is machine state and stays out of the repo.
 
-- `settings.json` — model, theme, attribution, hooks, and `enabledPlugins`. Claude Code
+- `settings.json` — model, theme, attribution, hooks, `env`, and `enabledPlugins`. Claude Code
   writes through the symlink, so changing a setting or enabling a plugin on one machine
   shows up here as a diff to commit.
 - `hooks/no-claude-attribution.py` — `PreToolUse` hook that strips Claude attribution
@@ -113,6 +125,7 @@ An MCP server added with `claude mcp add --scope user` goes into that account's
 
 ```
 home/                         # mirrors $HOME — anything here gets symlinked in
+  .bashrc
   .zshrc
   .tmux.conf
   .config/ghostty/config.ghostty
