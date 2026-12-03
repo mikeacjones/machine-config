@@ -282,11 +282,12 @@ export default class Beads extends View {
     const isOpen = (i) => this.fold[i.id] ?? sub(i).progress;
     // Rows as `bd list` prints them: tree lines, status glyph, id, priority, [type], title.
     const GLYPH = { open: "○", in_progress: "◐", blocked: "●", deferred: "❄", closed: "✓" };
-    const MINE = "#7f86f1";
+    const themed = props()?.accents === "theme"; // as brand() in spaces-square/extras.js
+    const MINE = themed ? t.accent : "#7f86f1";
     // IDs padded to one width (the font is monospaced), so the priority tags after them line up.
     const IDW = Math.min(14, Math.max(0, ...this.issues.map((i) => i.id.length)));
     // Tree lines in slate, quiet like the grid lines in temporal.io's timeline.
-    const TREE = "#374761";
+    const TREE = themed ? t.border : "#374761";
     // Priority and epic as tags, the way temporal.io's timeline draws an activity: a 1px edge
     // on a faint tint of its color. P0 pink, P1 yellow, P2 periwinkle, lower ones slate
     // (with periwinkle text, for contrast). Epics get a line down their left edge (row, below).
@@ -320,7 +321,7 @@ export default class Beads extends View {
         return v_flex().flex_none().mt(4)
           .child(h_flex().id(`bd-${i.id}`).pl(10 + indent).pr(6).h(z(28)).gap(8).items_center()
             .when(open, (el) => el.border_b(1).border_color(t.border))
-            .when(on, (el) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg("#59fda0")))
+            .when(on, (el) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg(themed ? t.done : "#59fda0")))
             .cursor_pointer().hover((s) => s.bg(t.hover))
             .on_click((_e, cx) => this.expand(i.id, cx))
             .when(prefix.length > 0, (el) => el.child(div().flex_none().text_color(TREE).child(prefix)))
@@ -342,7 +343,7 @@ export default class Beads extends View {
       return v_flex().flex_none()
         .child(h_flex().id(`bd-${i.id}`).pl(10 + indent).pr(10).h(z(22)).items_center().rounded(0)
           .font_family(mono).text_size(z(12.5)).whitespace_nowrap()
-          .when(on, (el) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg("#59fda0"))) // temporal.io's mint marker
+          .when(on, (el) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg(themed ? t.done : "#59fda0"))) // temporal.io's mint marker
           .hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => this.expand(i.id, cx))
           .when(inEpic, (el) => el.child(fold()))

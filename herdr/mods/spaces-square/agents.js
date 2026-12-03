@@ -5,7 +5,7 @@
 import { div, image, svg, Background, PathBuilder } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, terminals, panes, spaces, run, shared } from "herdr";
-import { beadLines } from "./extras.js";
+import { beadLines, brand } from "./extras.js";
 
 // The highlight border ("this is the selected one"): temporal.io's "ultraviolet" button
 // border, a 45° blue-to-purple gradient (#444ce7 to #b664ff), here 1px. Elements only
@@ -15,12 +15,12 @@ import { beadLines } from "./extras.js";
 // full size (a path's percentages are of its own bounds), and its path is built per draw.
 const RECT = () => PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
 const gradientFrame = (el) => div().relative().p(1).flex_none()
-  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, "#444ce7", "#b664ff")).absolute().top(0).left(0).size_full())
+  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, ...brand().frame)).absolute().top(0).left(0).size_full())
   .child(el.relative());
 
 // Selected, as temporal.io marks the active item: a 4px mint bar down the left edge,
 // on a faint indigo tint (theme "raised") instead of a filled blue row.
-const selected = (el, t) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg("#59fda0"));
+const selected = (el, t) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg(brand().marker));
 
 // Drag to reorder: press on one item and let go over another of the same kind and scope
 // (an agent within its space, a card within its machine). `item`: { kind, id, scope, at },

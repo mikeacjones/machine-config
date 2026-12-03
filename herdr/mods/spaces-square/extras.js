@@ -11,7 +11,7 @@ import { div, Background, PathBuilder } from "gpui-kit";
 // gradientFrame this repeats, since extras.js is imported by it, not the other way).
 const RECT = () => PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
 const gradientFrame = (el) => div().relative().p(1).flex_none()
-  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, "#444ce7", "#b664ff")).absolute().top(0).left(0).size_full())
+  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, ...brand().frame)).absolute().top(0).left(0).size_full())
   .child(el.relative());
 import { v_flex, h_flex } from "gpui-base";
 
@@ -19,7 +19,18 @@ import { v_flex, h_flex } from "gpui-base";
 // set, so each character is its own box with a 0.8px gap. Short labels only: it can't truncate.
 const tracked = (text) => h_flex().gap(0.8).children([...text].map((c) => div().flex_none().child(c === " " ? "\u00a0" : c)));
 
-import { exec, appHome, shared, spaces, panes, focused, run } from "herdr";
+import { exec, appHome, shared, spaces, panes, focused, run, props, theme } from "herdr";
+
+// The brand accents: temporal.io's by default. A layout that gives this mod
+// `"accents": "theme"` gets them from its theme instead (the monokai layout does).
+// Usage bars: `usage` normally, `warning` from 80%, `critical` when full.
+export function brand() {
+  if (props()?.accents !== "theme") {
+    return { frame: ["#444ce7", "#b664ff"], marker: "#59fda0", usage: { fill: "#444ce799", edge: "#6169ed" }, warning: "#fecb2f40", critical: { fill: "#ff555566", edge: "#ff5555" } };
+  }
+  const t = theme();
+  return { frame: [t.accent, t.accent], marker: t.done, usage: { fill: t.solid + "66", edge: t.solid }, warning: t.working + "40", critical: { fill: t.blocked + "66", edge: t.blocked } };
+}
 
 const USAGE_EVERY = 180000;
 const SAMPLES_KEEP = 8 * 86400000;
@@ -134,9 +145,10 @@ function left(ms) {
 // (their activity blue; yellow from 80%, red when full) over faint grid columns, one per
 // hour of a 5-hour window or per day of a weekly one, with the text inside the bar.
 function fillLook(t, b) {
-  if (b.percent >= 100 || b.severity === "critical") return { fill: "#ff555566", edge: "#ff5555" };
-  if (b.percent >= 80 || b.severity === "warning") return { fill: "#fecb2f40", edge: t.working };
-  return { fill: "#444ce799", edge: "#6169ed" };
+  const a = brand();
+  if (b.percent >= 100 || b.severity === "critical") return a.critical;
+  if (b.percent >= 80 || b.severity === "warning") return { fill: a.warning, edge: t.working };
+  return a.usage;
 }
 const columns = (b) => (b.hours && b.hours <= 5 ? Math.round(b.hours) : b.hours >= 24 ? Math.round(b.hours / 24) : 4);
 

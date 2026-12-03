@@ -9,13 +9,13 @@ import { agentRows, familyCard } from "./agents.js";
 
 // Selected, as temporal.io marks the active item: a 4px mint bar down the left edge,
 // on a faint indigo tint (theme "raised") instead of a filled blue row.
-const selected = (el, t) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg("#59fda0"));
+const selected = (el, t) => el.relative().bg(t.raised).child(div().absolute().top(0).left(0).w(4).h_full().bg(brand().marker));
 
 // A label in temporal.io's style. Its 0.8px letter spacing isn't something elements can
 // set, so each character is its own box with a 0.8px gap. Short labels only: it can't truncate.
 const tracked = (text) => h_flex().gap(0.8).children([...text].map((c) => div().flex_none().child(c === " " ? "\u00a0" : c)));
 
-import { Probe, accountCards, followBeads } from "./extras.js";
+import { Probe, accountCards, followBeads, brand } from "./extras.js";
 
 function find(node, id) {
   if (node?.id === id) return node;

@@ -10,9 +10,13 @@ import { h_flex, ScrollHandle } from "gpui-base";
 // full size (a path's percentages are of its own bounds), and its path is built per draw.
 const RECT = () => PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
 const gradientFrame = (el) => div().relative().p(1).flex_none()
-  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, "#444ce7", "#b664ff")).absolute().top(0).left(0).size_full())
+  .child(globalThis.window.paint_path(RECT(), Background.linear_gradient(45, ...brandFrame())).absolute().top(0).left(0).size_full())
   .child(el.relative());
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, props } from "herdr";
+
+// The brand accents: temporal.io's by default. A layout that gives this mod
+// `"accents": "theme"` gets them from its theme instead (the monokai layout does).
+const brandFrame = () => (props()?.accents === "theme" ? [theme().accent, theme().accent] : ["#444ce7", "#b664ff"]);
 
 function find(node, id) {
   if (node?.id === id) return node;
