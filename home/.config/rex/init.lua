@@ -1,0 +1,6 @@
+-- Rex configuration.
+--
+-- Migrated from tmux, zellij, Herdr, Ghostty, Alacritty and iTerm2 on 2026-12-03.
+-- No bindings were carried over: tmux and zellij were left out by choice (no
+-- longer in use), and the other sources had no key bindings to migrate.
+-- Rex's default key bindings apply unchanged, including cmd+k for the session picker.

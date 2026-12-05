@@ -81,6 +81,10 @@ step "dotfiles"
 step "Herdr"
 "$REPO_ROOT/install/herdr.sh" install
 
+# --- Rex preferences (init.lua is symlinked above by link.sh) ---
+step "Rex"
+"$REPO_ROOT/install/rex.sh"
+
 # --- Default editor ---
 step "default editor (Zed)"
 "$REPO_ROOT/install/default-editor.sh"

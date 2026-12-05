@@ -30,9 +30,10 @@ what is actually out of date. It never installs anything new or changes settings
 4. **Rust** — installs `rustup` via the official installer (`--no-modify-path`; `~/.cargo/bin` is on PATH via `.zshrc`) and sets the `stable` toolchain, then adds the `rust-analyzer` component.
 5. **Dotfiles** — symlinks everything under [`home/`](./home) into `$HOME` (mirroring the structure), backing up any existing files to `~/.machine-config-backup/<timestamp>/`.
 6. **Herdr** — [`install/herdr.sh`](./install/herdr.sh) installs the Herdr app (official DMG) and the `herdr` CLI (official installer) if missing, copies our Herdr setup from [`herdr/`](./herdr) into `~/.config/herdr-app/`, and makes our layout the one Herdr shows (see [Herdr](#herdr)).
-7. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
-8. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
-9. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
+7. **Rex** — [`install/rex.sh`](./install/rex.sh) applies Rex's macOS UI/appearance preferences (`com.superlogical.rex` via `defaults`); keybindings are symlinked from [`home/.config/rex/init.lua`](./home/.config/rex/init.lua). `Rex.app` itself is installed manually.
+8. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
+9. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
+10. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
 
 ## Shell
 
@@ -129,12 +130,14 @@ home/                         # mirrors $HOME — anything here gets symlinked i
   .zshrc
   .tmux.conf
   .config/ghostty/config.ghostty
+  .config/rex/init.lua
   .claude/                    # global Claude Code settings, hooks and rules
 Brewfile                      # `brew bundle` tool list
 bootstrap.sh                  # main entrypoint
 update.sh                     # upgrade what bootstrap installed
 .env.example                  # template for machine-local secrets (.env)
 install/link.sh               # symlinks home/ -> $HOME
+install/rex.sh                # applies Rex UI/appearance defaults
 ```
 
 ## Adding a new config
@@ -145,9 +148,11 @@ editing e.g. `~/.zshrc` later edits the repo copy directly — commit and push t
 
 ## Notes
 
-- Terminal: Ghostty (`config.ghostty`, symlinked to `~/.config/ghostty/`). Ghostty also
-  reads `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`; keep only
-  one so the two don't layer.
+- Terminal: Ghostty (`config.ghostty`, symlinked to `~/.config/ghostty/`) and Rex
+  (`init.lua`, symlinked to `~/.config/rex/`, plus UI/appearance preferences in
+  `install/rex.sh`). Ghostty also reads
+  `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`; keep only one so
+  the two don't layer.
 - `.zshrc` has a personal `access-sa-demo` alias pointing at `~/.scripts/...`; that
   script isn't in this repo, so the alias just no-ops until you add it.
 - Font: `font-iosevka` (cask) provides the "Iosevka Term" family used by Zed.
