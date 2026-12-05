@@ -54,7 +54,7 @@ alias bluek9s="k9s --context blue"
 alias greenk9s="k9s --context green"
 alias la="ls -la"
 alias minikube-temp="$HOME/.scripts/minikube/temp-kube.sh"
-
+alias agy='SHELL=$(which bash) agy'
 # --- keybindings ---
 _autosuggest_or_complete() {
 	if [[ -n "$POSTDISPLAY" ]]; then
