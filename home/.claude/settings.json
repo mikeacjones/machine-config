@@ -1,13 +1,13 @@
 {
+  "env": {
+    "CLAUDE_CODE_SHELL": "/bin/bash"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
   },
-  "env": {
-    "CLAUDE_CODE_SHELL": "/bin/bash"
-  },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
