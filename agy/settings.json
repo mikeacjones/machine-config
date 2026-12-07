@@ -1,0 +1,17 @@
+{
+  "colorScheme": "terminal",
+  "agentMode": "accept-edits",
+  "altScreenMode": "always",
+  "editorMode": "vim",
+  "model": "Gemini 4 Neon (High)",
+  "modelProvider": "gemini",
+  "notifications": true,
+  "permissions": {
+    "allow": [
+      "command(git status)",
+      "command(ls)",
+      "command(echo)"
+    ]
+  },
+  "toolPermission": "always-proceed"
+}

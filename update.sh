@@ -92,6 +92,12 @@ update_herdr() {
   herdr update </dev/null
 }
 
+# --- Antigravity CLI ---
+update_agy() {
+  have agy || { skip "agy not found"; return 0; }
+  agy update </dev/null
+}
+
 # --- Claude Code ---
 update_claude() {
   have claude || { skip "claude not found"; return 0; }
@@ -116,6 +122,7 @@ section "Homebrew"     update_homebrew
 section "Rust"         update_rust
 section "zsh plugins"  update_zsh_plugins
 section "herdr CLI"    update_herdr
+section "agy"          update_agy
 section "Claude Code"  update_claude
 section "Claude Code plugins" update_claude_plugins
 

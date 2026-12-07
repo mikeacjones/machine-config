@@ -85,6 +85,10 @@ step "Herdr"
 step "Rex"
 "$REPO_ROOT/install/rex.sh"
 
+# --- Antigravity CLI (agy) and our settings from agy/ ---
+step "agy"
+"$REPO_ROOT/install/agy.sh"
+
 # --- Default editor ---
 step "default editor (Zed)"
 "$REPO_ROOT/install/default-editor.sh"

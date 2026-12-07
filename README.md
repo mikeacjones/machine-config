@@ -18,7 +18,7 @@ git clone https://github.com/mikeacjones/machine-config ~/Source/machine-config
 ```
 
 `update.sh` upgrades what `bootstrap.sh` installed — Homebrew and the Brewfile's
-packages, Rust toolchains, zsh plugins, Claude Code and its plugins — and only touches
+packages, Rust toolchains, zsh plugins, agy, Claude Code and its plugins — and only touches
 what is actually out of date. It never installs anything new or changes settings; use
 `bootstrap.sh` for that.
 
@@ -30,10 +30,11 @@ what is actually out of date. It never installs anything new or changes settings
 4. **Rust** — installs `rustup` via the official installer (`--no-modify-path`; `~/.cargo/bin` is on PATH via `.zshrc`) and sets the `stable` toolchain, then adds the `rust-analyzer` component.
 5. **Dotfiles** — symlinks everything under [`home/`](./home) into `$HOME` (mirroring the structure), backing up any existing files to `~/.machine-config-backup/<timestamp>/`.
 6. **Herdr** — [`install/herdr.sh`](./install/herdr.sh) installs the Herdr app (official DMG) and the `herdr` CLI (official installer) if missing, copies our Herdr setup from [`herdr/`](./herdr) into `~/.config/herdr-app/`, and makes our layout the one Herdr shows (see [Herdr](#herdr)).
-7. **Rex** — [`install/rex.sh`](./install/rex.sh) applies Rex's macOS UI/appearance preferences (`com.superlogical.rex` via `defaults`); keybindings are symlinked from [`home/.config/rex/init.lua`](./home/.config/rex/init.lua). `Rex.app` itself is installed manually.
-8. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
-9. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
-10. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
+7. **Rex** — [`install/rex.sh`](./install/rex.sh) applies Rex's macOS UI/appearance preferences (`com.superlogical.rex` via `defaults`), including our custom themes from [`rex/custom-themes.json`](./rex/custom-themes.json) (dark: Catppuccin Mocha, light: Cassette Tape); keybindings are symlinked from [`home/.config/rex/init.lua`](./home/.config/rex/init.lua). `Rex.app` itself is installed manually.
+8. **agy** — [`install/agy.sh`](./install/agy.sh) installs the Antigravity CLI with Google's official installer if missing, then merges [`agy/settings.json`](./agy/settings.json) (vim editor mode, alt-screen rendering, `colorScheme: "terminal"` so it follows the Rex theme, model and permissions) into `~/.gemini/antigravity-cli/settings.json`, copies [`agy/keybindings.json`](./agy/keybindings.json), and merges [`agy/config.json`](./agy/config.json) (swarm plugin) into `~/.gemini/config/config.json`. Merged, not symlinked: agy rewrites settings.json atomically, and machine-local keys (`trustedWorkspaces`, `gcp`) stay out of the repo.
+9. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
+10. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
+11. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
 
 ## Shell
 
@@ -138,6 +139,9 @@ update.sh                     # upgrade what bootstrap installed
 .env.example                  # template for machine-local secrets (.env)
 install/link.sh               # symlinks home/ -> $HOME
 install/rex.sh                # applies Rex UI/appearance defaults
+rex/custom-themes.json        # Rex custom themes (Workspace.customThemes blob)
+install/agy.sh                # installs agy, applies agy/ settings
+agy/                          # agy settings, keybindings, plugin config
 ```
 
 ## Adding a new config
