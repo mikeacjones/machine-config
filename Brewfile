@@ -34,6 +34,7 @@ brew "opalsecurity/brew/opal-security", trusted: true
 
 # --- GUI Apps (casks) ---
 cask "zed"
+cask "codex"       # OpenAI Codex CLI (official cask; reads skills from ~/.agents/skills)
 cask "docker-desktop"
 cask "rectangle"
 cask "shottr"

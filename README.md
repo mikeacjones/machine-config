@@ -18,14 +18,14 @@ git clone https://github.com/mikeacjones/machine-config ~/Source/machine-config
 ```
 
 `update.sh` upgrades what `bootstrap.sh` installed — Homebrew and the Brewfile's
-packages, Rust toolchains, zsh plugins, agy, Claude Code and its plugins — and only touches
+packages (including the Codex CLI cask), Rust toolchains, zsh plugins, agy, Claude Code and its plugins, and the skills repo (pulled, every submodule moved to its latest commit, new skills linked) — and only touches
 what is actually out of date. It never installs anything new or changes settings; use
 `bootstrap.sh` for that.
 
 ## What it does
 
 1. **Homebrew** — installs it if missing.
-2. **Tools** — `brew bundle` from [`Brewfile`](./Brewfile): tmux, uv, gh, ripgrep, hyperfine, go, just, plus Zed and the Iosevka font. Ghostty is installed from its official DMG on ghostty.org.
+2. **Tools** — `brew bundle` from [`Brewfile`](./Brewfile): tmux, uv, gh, ripgrep, hyperfine, go, just, plus Zed, the Codex CLI (`codex` cask) and the Iosevka font. Ghostty is installed from its official DMG on ghostty.org.
 3. **zsh plugins** — clones `zsh-autosuggestions` and `zsh-syntax-highlighting` into `~/.zsh/` (sourced by `.zshrc`).
 4. **Rust** — installs `rustup` via the official installer (`--no-modify-path`; `~/.cargo/bin` is on PATH via `.zshrc`) and sets the `stable` toolchain, then adds the `rust-analyzer` component.
 5. **Dotfiles** — symlinks everything under [`home/`](./home) into `$HOME` (mirroring the structure), backing up any existing files to `~/.machine-config-backup/<timestamp>/`.
@@ -34,7 +34,8 @@ what is actually out of date. It never installs anything new or changes settings
 8. **agy** — [`install/agy.sh`](./install/agy.sh) installs the Antigravity CLI with Google's official installer if missing, then merges [`agy/settings.json`](./agy/settings.json) (vim editor mode, alt-screen rendering, `colorScheme: "terminal"` so it follows the Rex theme, model and permissions) into `~/.gemini/antigravity-cli/settings.json`, copies [`agy/keybindings.json`](./agy/keybindings.json), and merges [`agy/config.json`](./agy/config.json) (swarm plugin) into `~/.gemini/config/config.json`. Merged, not symlinked: agy rewrites settings.json atomically, and machine-local keys (`trustedWorkspaces`, `gcp`) stay out of the repo.
 9. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
 10. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
-11. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
+11. **Skills** — [`install/skills.sh`](./install/skills.sh) clones the private [`mikeacjones/skills`](https://github.com/mikeacjones/skills) repo to `~/Source/skills` (needs `gh auth login`; skipped with a note if not signed in). Every skill source there is a git submodule (Matt Pocock's skills, temporal-demo-buildkit, temporal-developer); each is put on its repo's default branch at the latest commit, not the commit the repo recorded. Every skill is then symlinked into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex and other Agent Skills tools) and `~/.gemini/config/skills` (agy). Matt's `deprecated/` and `misc/` skills are skipped; broken links into the clone are pruned; real directories are never replaced.
+12. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
 
 ## Shell
 
@@ -141,6 +142,7 @@ install/link.sh               # symlinks home/ -> $HOME
 install/rex.sh                # applies Rex UI/appearance defaults
 rex/custom-themes.json        # Rex custom themes (Workspace.customThemes blob)
 install/agy.sh                # installs agy, applies agy/ settings
+install/skills.sh             # clones the skills repo, links skills into each CLI
 agy/                          # agy settings, keybindings, plugin config
 ```
 

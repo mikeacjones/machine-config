@@ -98,6 +98,12 @@ update_agy() {
   agy update </dev/null
 }
 
+# --- Skills monorepo: pull, then link any new skills into each CLI ---
+update_skills() {
+  [ -d "$HOME/Source/skills/.git" ] || { skip "~/Source/skills not cloned"; return 0; }
+  "$(dirname "${BASH_SOURCE[0]}")/install/skills.sh" --pull
+}
+
 # --- Claude Code ---
 update_claude() {
   have claude || { skip "claude not found"; return 0; }
@@ -125,6 +131,7 @@ section "herdr CLI"    update_herdr
 section "agy"          update_agy
 section "Claude Code"  update_claude
 section "Claude Code plugins" update_claude_plugins
+section "skills"       update_skills
 
 if [ "${#FAILED[@]}" -gt 0 ]; then
   step "Done, with failures"

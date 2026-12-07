@@ -120,6 +120,10 @@ for plugin in $(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == t
   claude plugin install "$plugin" --scope user </dev/null
 done
 
+# --- Skills monorepo, linked into Claude Code, Codex (~/.agents) and agy ---
+step "skills"
+"$REPO_ROOT/install/skills.sh"
+
 # --- Machine-local secrets (tokens for the claude / claude2 shell functions) ---
 step ".env"
 if [ ! -f "$REPO_ROOT/.env" ]; then
