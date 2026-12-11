@@ -22,7 +22,6 @@ brew "minikube"
 brew "go"
 brew "just"        # command runner
 brew "jq"          # used by bootstrap.sh / update.sh to read Claude settings
-brew "terminal-notifier" # macOS notifications for Herdr alerts (herdr/mods/toast-native)
 
 # --- Language servers (used by Claude Code's LSP plugins; rust-analyzer comes from rustup) ---
 brew "gopls"
@@ -35,10 +34,9 @@ brew "opalsecurity/brew/opal-security", trusted: true
 # --- GUI Apps (casks) ---
 cask "zed"
 cask "codex"       # OpenAI Codex CLI (official cask; reads skills from ~/.agents/skills)
-cask "docker-desktop"
+cask "orbstack"    # Docker engine, `docker` CLI and Linux VMs (replaces Docker Desktop)
 cask "rectangle"
 cask "shottr"
 
 # --- Fonts ---
 cask "font-iosevka"
-cask "font-noto-sans-mono" # Herdr font (temporal.io's monospace)

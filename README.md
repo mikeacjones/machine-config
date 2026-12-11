@@ -25,17 +25,16 @@ what is actually out of date. It never installs anything new or changes settings
 ## What it does
 
 1. **Homebrew** — installs it if missing.
-2. **Tools** — `brew bundle` from [`Brewfile`](./Brewfile): tmux, uv, gh, ripgrep, hyperfine, go, just, plus Zed, the Codex CLI (`codex` cask) and the Iosevka font. Ghostty is installed from its official DMG on ghostty.org.
+2. **Tools** — `brew bundle` from [`Brewfile`](./Brewfile): tmux, uv, gh, ripgrep, hyperfine, go, just, plus Zed, the Codex CLI (`codex` cask), OrbStack (Docker engine and `docker` CLI) and the Iosevka font. Ghostty is installed from its official DMG on ghostty.org.
 3. **zsh plugins** — clones `zsh-autosuggestions` and `zsh-syntax-highlighting` into `~/.zsh/` (sourced by `.zshrc`).
 4. **Rust** — installs `rustup` via the official installer (`--no-modify-path`; `~/.cargo/bin` is on PATH via `.zshrc`) and sets the `stable` toolchain, then adds the `rust-analyzer` component.
 5. **Dotfiles** — symlinks everything under [`home/`](./home) into `$HOME` (mirroring the structure), backing up any existing files to `~/.machine-config-backup/<timestamp>/`.
-6. **Herdr** — [`install/herdr.sh`](./install/herdr.sh) installs the Herdr app (official DMG) and the `herdr` CLI (official installer) if missing, copies our Herdr setup from [`herdr/`](./herdr) into `~/.config/herdr-app/`, and makes our layout the one Herdr shows (see [Herdr](#herdr)).
-7. **Rex** — [`install/rex.sh`](./install/rex.sh) applies Rex's macOS UI/appearance preferences (`com.superlogical.rex` via `defaults`), including our custom themes from [`rex/custom-themes.json`](./rex/custom-themes.json) (dark: Catppuccin Mocha, light: Cassette Tape); keybindings are symlinked from [`home/.config/rex/init.lua`](./home/.config/rex/init.lua). `Rex.app` itself is installed manually.
-8. **agy** — [`install/agy.sh`](./install/agy.sh) installs the Antigravity CLI with Google's official installer if missing, then merges [`agy/settings.json`](./agy/settings.json) (vim editor mode, alt-screen rendering, `colorScheme: "terminal"` so it follows the Rex theme, model and permissions) into `~/.gemini/antigravity-cli/settings.json`, copies [`agy/keybindings.json`](./agy/keybindings.json), and merges [`agy/config.json`](./agy/config.json) (swarm plugin) into `~/.gemini/config/config.json`. Merged, not symlinked: agy rewrites settings.json atomically, and machine-local keys (`trustedWorkspaces`, `gcp`) stay out of the repo.
-9. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
-10. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
-11. **Skills** — [`install/skills.sh`](./install/skills.sh) clones the private [`mikeacjones/skills`](https://github.com/mikeacjones/skills) repo to `~/Source/skills` (needs `gh auth login`; skipped with a note if not signed in). Every skill source there is a git submodule (Matt Pocock's skills, temporal-demo-buildkit, temporal-developer); each is put on its repo's default branch at the latest commit, not the commit the repo recorded. It sets `submodule.recurse` and `pull.rebase` on the clone, so a plain `git pull` there updates every skill too (to the commits the skills repo's daily/on-push workflow records), and adds `git pull-all` to get the latest immediately. Every skill is then symlinked into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex and other Agent Skills tools) and `~/.gemini/config/skills` (agy). Matt's `deprecated/` and `misc/` skills are skipped; broken links into the clone are pruned; real directories are never replaced.
-12. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
+6. **Rex** — [`install/rex.sh`](./install/rex.sh) installs `Rex.app` if missing, from the DMG listed in Rex's own update feed (Apple Silicon only; the app's signature and notarization are checked before it is copied to `/Applications`, and Rex updates itself after that), then applies Rex's macOS UI/appearance preferences (`com.superlogical.rex` via `defaults`), including our custom themes from [`rex/custom-themes.json`](./rex/custom-themes.json) (dark: Catppuccin Mocha, light: Cassette Tape); keybindings are symlinked from [`home/.config/rex/init.lua`](./home/.config/rex/init.lua).
+7. **agy** — [`install/agy.sh`](./install/agy.sh) installs the Antigravity CLI with Google's official installer if missing, then merges [`agy/settings.json`](./agy/settings.json) (vim editor mode, alt-screen rendering, `colorScheme: "terminal"` so it follows the Rex theme, model and permissions) into `~/.gemini/antigravity-cli/settings.json`, copies [`agy/keybindings.json`](./agy/keybindings.json), and merges [`agy/config.json`](./agy/config.json) (swarm plugin) into `~/.gemini/config/config.json`. Merged, not symlinked: agy rewrites settings.json atomically, and machine-local keys (`trustedWorkspaces`, `gcp`) stay out of the repo.
+8. **Default editor** — [`install/default-editor.sh`](./install/default-editor.sh) uses `duti` to make Zed the default app for text/source-code file types.
+9. **Claude Code** — installs it, then adds the plugin marketplaces and installs the plugins that [`home/.claude/settings.json`](./home/.claude/settings.json) enables (see [Claude Code](#claude-code)).
+10. **Skills** — [`install/skills.sh`](./install/skills.sh) clones the private [`mikeacjones/skills`](https://github.com/mikeacjones/skills) repo to `~/Source/skills` (needs `gh auth login`; skipped with a note if not signed in). Every skill source there is a git submodule (Matt Pocock's skills, temporal-demo-buildkit, temporal-developer); each is put on its repo's default branch at the latest commit, not the commit the repo recorded. It sets `submodule.recurse` and `pull.rebase` on the clone, so a plain `git pull` there updates every skill too (to the commits the skills repo's daily/on-push workflow records), and adds `git pull-all` to get the latest immediately. Every skill is then symlinked into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex and other Agent Skills tools) and `~/.gemini/config/skills` (agy). Matt's `deprecated/` and `misc/` skills are skipped; broken links into the clone are pruned; real directories are never replaced.
+11. **`.env`** — copies [`.env.example`](./.env.example) to `.env` (gitignored, mode 600) if it doesn't exist yet.
 
 ## Shell
 
@@ -50,6 +49,11 @@ up and replaces it with ours; to keep it, add the `CLAUDE_CODE_SHELL` line to it
 and link only `.bashrc`.
 
 ## Herdr
+
+`bootstrap.sh` no longer installs Herdr (Rex replaced it). Its setup is kept here for
+running by hand: `install/herdr.sh install` installs the app and CLI and applies it. Herdr's
+alerts and font also need `brew install terminal-notifier` and
+`brew install --cask font-noto-sans-mono`.
 
 Our Herdr setup lives in [`herdr/`](./herdr), mirroring `~/.config/herdr-app/`:
 
@@ -69,7 +73,7 @@ through a symlinked file or folder is never picked up. So the real files live in
 ```sh
 install/herdr.sh capture                 # bring changes from ~/.config/herdr-app into herdr/, then commit
 install/herdr.sh capture mods/new-mod    # start tracking something new
-install/herdr.sh install                 # apply herdr/ to this machine (bootstrap.sh runs this)
+install/herdr.sh install                 # install Herdr if missing and apply herdr/ to this machine
 install/herdr.sh install --force         # also replace local files that differ from herdr/
 ```
 

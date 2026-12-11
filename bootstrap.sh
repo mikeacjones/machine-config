@@ -77,11 +77,7 @@ clone_or_update https://github.com/zsh-users/zsh-syntax-highlighting  "$ZSH_DIR/
 step "dotfiles"
 "$REPO_ROOT/install/link.sh"
 
-# --- Herdr (app + CLI) and our Herdr setup from herdr/ ---
-step "Herdr"
-"$REPO_ROOT/install/herdr.sh" install
-
-# --- Rex preferences (init.lua is symlinked above by link.sh) ---
+# --- Rex app (from its update feed) and preferences (init.lua is symlinked above by link.sh) ---
 step "Rex"
 "$REPO_ROOT/install/rex.sh"
 

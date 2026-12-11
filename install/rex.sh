@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Apply Rex's macOS UI/appearance preferences via `defaults`.
+# Install Rex.app if missing, then apply Rex's macOS UI/appearance preferences via `defaults`.
+#
+# The app comes from the DMG that Rex's own Sparkle update feed lists (Apple Silicon
+# only; there is no Homebrew cask). Once installed, Rex updates itself, so update.sh
+# has no Rex step.
+#
 # Keybindings live in home/.config/rex/init.lua (symlinked by install/link.sh);
 # appearance, font, theme, and workspace preferences are stored in com.superlogical.rex.
 # Custom themes (imported from Ghostty theme files) live in rex/custom-themes.json:
 # Rex stores them as one JSON blob in Workspace.customThemes, and the dark/light
 # theme IDs below point into it.
-# Safe to run even before Rex.app is installed — Rex picks them up on launch.
+# The preferences are safe to write before Rex's first launch — Rex picks them up then.
 #
 # Left out on purpose: RexSync.servers (remote hosts by LAN address), session and
 # activity state, and Sparkle updater keys.
@@ -13,6 +18,40 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN="com.superlogical.rex"
+APPCAST_URL="https://blob.superlogical.com/public/rex-app/stable-arm64/appcast.xml"
+
+install_rex() {
+  if [ -d /Applications/Rex.app ]; then
+    echo "Rex already installed."
+    return 0
+  fi
+  if [ "$(uname -m)" != "arm64" ]; then
+    echo "Rex ships only for Apple Silicon; skipping the app install on $(uname -m)."
+    return 0
+  fi
+
+  echo "Installing Rex..."
+  local dmg_url tmp
+  # The feed lists the newest build first.
+  dmg_url=$(curl -fsSL "$APPCAST_URL" | grep -oE 'https://[^"]+\.dmg' | head -1)
+  [ -n "$dmg_url" ] || { echo "No DMG found in $APPCAST_URL" >&2; return 1; }
+  tmp=$(mktemp -d)
+  curl -fsSL -o "$tmp/Rex.dmg" "$dmg_url"
+  hdiutil attach -nobrowse -quiet -mountpoint "$tmp/mnt" "$tmp/Rex.dmg"
+  # Refuse an app that isn't signed and notarized as it shipped.
+  if ! codesign --verify --deep --strict "$tmp/mnt/Rex.app" ||
+     ! spctl --assess --type execute "$tmp/mnt/Rex.app"; then
+    hdiutil detach -quiet "$tmp/mnt"; rm -rf "$tmp"
+    echo "Rex.app in $dmg_url failed its signature check; not installing." >&2
+    return 1
+  fi
+  cp -R "$tmp/mnt/Rex.app" /Applications/
+  hdiutil detach -quiet "$tmp/mnt"
+  rm -rf "$tmp"
+  echo "Installed $(basename "$dmg_url" .dmg)."
+}
+
+install_rex
 
 echo "Applying Rex preferences ($DOMAIN)..."
 
