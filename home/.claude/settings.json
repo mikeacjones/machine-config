@@ -41,6 +41,6 @@
     }
   },
   "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
+  "theme": "auto",
   "editorMode": "vim"
 }
